@@ -17,4 +17,5 @@ const ITEMS=[
  {name:"Laptop CPU Cooling Fan",price:"~R400",tags:["saving", "sale"],emoji:"📖",a:"#2a584e",b:"rgb(213, 240, 92)",store:"Takealot",url:"https://www.takealot.com",desc:"Dell Replacement CPU Cooling Fan - Inspiron 3580 | 0FX0M0 ", img:"images/fan.png"},
  {name:"Loafers",price:"~R1,400",tags:["birthday"],emoji:"🍳",a:"#1b1b1b",b:"#913838",store:"Woolworths",url:"https://www.woolworths.co.za",desc:"Leather Penny Loafers - Black, Size 9,10,11", img:"images/loafers.png"},
  {name:"Flipflops",price:"~R180",tags:["birthday", "sale"],emoji:"🌸",a:"#4a1730",b:"#d1457a",store:"Boardriders",url:"https://boardriders.co.za",desc:"Billabong Men's All Day 2.0 Flip Flop - Brown", img:"images/flipflop.png"},
+ {name:"Dark Shift Lockpick set",price:"~R1,150",tags:["birthday", "saving"],emoji:"🌸",a:"#7723ff",b:"#441642",store:"Hobby Lockpicking",url:"https://hobbylockpicking.co.za/product/sparrows-dark-shift/",desc:"", img:"images/picks.png"},
 ];
