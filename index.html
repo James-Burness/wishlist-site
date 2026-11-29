@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;--text:#f2f2f2;--muted:#9a9a9a;--line:#222;
+  --saving:#5ee08a;--birthday:#ff7ab8;--someday:#6cb4ff;--sale:#ffc247;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1200px;margin:0 auto;padding:40px 20px 80px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0}
+.sub{color:var(--muted);margin:8px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:inherit;font-size:.85rem;font-weight:600;border:1.5px solid var(--c,#444);color:var(--c,var(--text));background:transparent;border-radius:999px;padding:5px 14px;cursor:pointer;transition:background .15s,color .15s}
+.pill[aria-pressed="true"]{background:var(--c,var(--text));color:#000}
+.pill:focus-visible,.tile:focus-visible,.close:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{position:relative;aspect-ratio:4/5;border:0;padding:0;border-radius:18px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;font:inherit;background-image:var(--art);background-position:center;background-size:var(--fit,contain),cover;background-repeat:no-repeat}
+.tile .emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:4.5rem;opacity:.9;transition:transform .3s}
+.tile:hover .emoji{transform:scale(1.08)}
+.tile .over{position:absolute;inset:auto 0 0 0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.tile .name{font-weight:600;font-size:1.02rem;line-height:1.2}
+.tile .price{font-size:.85rem;color:#ddd;white-space:nowrap}
+.tile .dots{position:absolute;top:12px;left:12px;display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tile[aria-expanded="true"]{outline:2px solid var(--text);outline-offset:-2px}
+.tile.has-img{padding:18px 18px 64px;background-origin:content-box,border-box}
+.art.has-img{padding:20px;background-origin:content-box,border-box}
+.tile.has-img.cover,.art.has-img.cover{padding:0;background-origin:border-box}
+.detail{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.detail.open{grid-template-rows:1fr}
+.detail>div{overflow:hidden;min-height:0}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:22px;margin:2px 0 6px}
+.art{aspect-ratio:4/3;border-radius:14px;display:grid;place-items:center;font-size:6rem;background-image:var(--art);background-position:center;background-size:var(--fit,cover),cover;background-repeat:no-repeat;text-decoration:none}
+.card h2{margin:0 0 4px;font-size:1.7rem;letter-spacing:-.02em;line-height:1.15}
+.card .p{color:var(--muted);margin:0 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tag{font-size:.8rem;font-weight:600;color:#000;background:var(--c);border-radius:999px;padding:3px 12px}
+.card p.d{margin:0 0 18px;max-width:60ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:.9rem;text-decoration:none;color:#000;background:#fff;border-radius:999px;padding:8px 18px}
+.btn.alt{background:transparent;color:#fff;border:1.5px solid #555}
+.close{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:8px 6px}
+.empty{color:var(--muted);grid-column:1/-1}
+@media(max-width:640px){.card{grid-template-columns:1fr;padding:14px}.card h2{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){.detail,.tile .emoji{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Wishlist</h1>
+      <p class="sub">Things I’m saving for, hoping for, or just keep thinking about.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter by tag"></div>
+  </header>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="items.js"></script>
+<script>
+const TAGS={saving:"var(--saving)",birthday:"var(--birthday)",someday:"var(--someday)",sale:"var(--sale)"};
+const grid=document.getElementById("grid"),filtersEl=document.getElementById("filters");
+let active=null,openIdx=null,panel=null;
+const art=i=>i.img?`url('${i.img}'),linear-gradient(145deg,${i.a},${i.b})`:`linear-gradient(145deg,${i.a},${i.b})`;
+const dots=t=>t.map(x=>`<span class="dot" style="--c:${TAGS[x]}"></span>`).join("");
+
+function buildFilters(){
+  filtersEl.innerHTML="";
+  Object.keys(TAGS).forEach(t=>{
+    const b=document.createElement("button");
+    b.className="pill";b.textContent=t;b.style.setProperty("--c",TAGS[t]);
+    b.setAttribute("aria-pressed",active===t);
+    b.onclick=()=>{active=active===t?null:t;buildFilters();render()};
+    filtersEl.appendChild(b);
+  });
+}
+function render(){
+  closePanel();grid.innerHTML="";
+  const list=ITEMS.filter(i=>!active||i.tags.includes(active));
+  if(!list.length){grid.innerHTML='<p class="empty">Nothing with that tag yet.</p>';return}
+  list.forEach((it,idx)=>{
+    const b=document.createElement("button");
+    b.className="tile";b.style.setProperty("--art",art(it));b.style.setProperty("--fit",it.fit||"contain");if(it.img)b.className+=" has-img"+(it.fit==="cover"?" cover":"");b.setAttribute("aria-expanded","false");
+    b.innerHTML=`${it.img?"":`<span class="emoji" aria-hidden="true">${it.emoji}</span>`}
+      <span class="dots">${dots(it.tags)}</span>
+      <span class="over"><span class="name">${it.name}</span><span class="price">${it.price}</span></span>`;
+    b.onclick=()=>toggle(idx,it);
+    b._item=it;grid.appendChild(b);
+  });
+}
+function cols(){return getComputedStyle(grid).gridTemplateColumns.split(" ").length}
+function tiles(){return [...grid.querySelectorAll(".tile")]}
+function closePanel(){
+  if(panel){panel.remove();panel=null}
+  tiles().forEach(t=>t.setAttribute("aria-expanded","false"));
+  openIdx=null;
+}
+function place(){
+  const ts=tiles(),n=cols();
+  const end=Math.min((Math.floor(openIdx/n)+1)*n,ts.length)-1;
+  ts[end].after(panel);
+}
+// Keeps the clicked tile and its panel in view while the panel grows, so there is no delayed jump.
+function follow(tile,p){
+  const start=performance.now();
+  (function step(now){
+    if(!p.isConnected)return;
+    const pb=p.getBoundingClientRect().bottom,tt=tile.getBoundingClientRect().top;
+    const delta=Math.min(pb-(innerHeight-16),tt-16);
+    if(delta>0)scrollBy(0,delta);
+    if(now-start<320)requestAnimationFrame(step);
+  })(start);
+}
+function toggle(idx,it){
+  if(openIdx===idx){closePanel();return}
+  closePanel();
+  openIdx=idx;
+  const t=tiles()[idx];t.setAttribute("aria-expanded","true");
+  panel=document.createElement("div");panel.className="detail";
+  panel.innerHTML=`<div><div class="card">
+    <div class="art${it.img?' has-img':''}${it.fit==='cover'?' cover':''}" style="--art:${art(it)};--fit:${it.fit||'contain'}"><span aria-hidden="true">${it.img?"":it.emoji}</span></div>
+    <div>
+      <h2>${it.name}</h2>
+      <p class="p">${it.price} approx.</p>
+      <div class="tags">${it.tags.map(x=>`<span class="tag" style="--c:${TAGS[x]}">${x}</span>`).join("")}</div>
+      <p class="d">${it.desc}</p>
+      <div class="actions">
+        <a class="btn" href="${it.url}" target="_blank" rel="noopener">View at ${it.store}</a>
+        <button class="close" type="button">Close</button>
+      </div>
+    </div></div></div>`;
+  panel.querySelector(".close").onclick=()=>{const i=openIdx;closePanel();tiles()[i]&&tiles()[i].focus()};
+  place();
+  panel.offsetHeight;
+  panel.classList.add("open");
+  follow(t,panel);
+}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&openIdx!==null)closePanel()});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(panel)place()},120)});
+buildFilters();render();
+</script>
+</body>
+</html>
