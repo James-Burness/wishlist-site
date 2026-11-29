@@ -52,6 +52,8 @@ h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-h
 .btn.alt{background:transparent;color:#fff;border:1.5px solid #555}
 .close{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:8px 6px}
 .empty{color:var(--muted);grid-column:1/-1}
+.detail.solo .art{display:none}
+.detail.solo .card{grid-template-columns:1fr}
 @media(max-width:640px){.card{grid-template-columns:1fr;padding:14px}.card h2{font-size:1.4rem}}
 @media(prefers-reduced-motion:reduce){.detail,.tile .emoji{transition:none}}
 </style>
@@ -110,6 +112,7 @@ function place(){
   const ts=tiles(),n=cols();
   const end=Math.min((Math.floor(openIdx/n)+1)*n,ts.length)-1;
   ts[end].after(panel);
+  panel.classList.toggle("solo",n===1);
 }
 // Keeps the clicked tile and its panel in view while the panel grows, so there is no delayed jump.
 function follow(tile,p){
