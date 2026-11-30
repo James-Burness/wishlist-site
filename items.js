@@ -18,4 +18,9 @@ const ITEMS=[
  {name:"Loafers",price:"~R1,400",tags:["birthday"],emoji:"🍳",a:"#1b1b1b",b:"#913838",store:"Woolworths",url:"https://www.woolworths.co.za",desc:"Leather Penny Loafers - Black, Size 9,10,11", img:"images/loafers.png"},
  {name:"Flipflops",price:"~R180",tags:["birthday", "sale"],emoji:"🌸",a:"#4a1730",b:"#d1457a",store:"Boardriders",url:"https://boardriders.co.za",desc:"Billabong Men's All Day 2.0 Flip Flop - Brown", img:"images/flipflop.png"},
  {name:"Dark Shift Lockpick set",price:"~R1,150",tags:["birthday", "saving"],emoji:"🌸",a:"#7723ff",b:"#441642",store:"Hobby Lockpicking",url:"https://hobbylockpicking.co.za/product/sparrows-dark-shift/",desc:"", img:"images/picks.png"},
+ {name:"Solder",price:"~R1,150",tags:["birthday", "saving"],emoji:"🌸",a:"#7723ff",b:"#441642",store:"Hobby Lockpicking",url:"https://hobbylockpicking.co.za/product/sparrows-dark-shift/",desc:"", img:"images/picks.png"},
+ {name:"Isopropyl Alcohol",price:"~R200",tags:["birthday"],emoji:"🌸",a:"#15a4dd",b:"#fafafa",store:"Takealot",url:"https://www.takealot.com/iso99-99-isopropyl-alcohol-1l-pump-measure-bottle/PLID104455507?gclsrc=aw.ds&gad_source=1&gad_campaignid=20031490687&gclid=Cj0KCQiA2rTYBhDKARIsAG12UakH5Boz_quxzhx95PV9zSM7b3wtOAoj_jJkb2ZI-Xgpp06yqffvLhMaAibSEALw_wcB",desc:"90+ % Isopropyl Alcohol - 1L", img:"images/alcohol.png"},
+ {name:"Electronics station",price:"~R400",tags:["birthday", "treat"],emoji:"🌸",a:"#ff6123",b:"#968c95",store:"Takealot",url:"https://www.takealot.com/table-soldering-helping-hands-with-alligator-clip-magnifier-for/PLID91020762",desc:"Nice-to-have. Useful for the soldering I sometimes do.", img:"images/clips.png"},
+ //{name:"Outer Wilds/Project Hail Mary Mousepad"}
+ //{name:"Ring of Barahir Replica"}
 ];
